@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Journal</title>
+<meta name="description" content="A private journal that opens ready to write, with photos, drawings and dictation.">
+<!-- Nothing may load from, or be sent to, any other site. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f7c7ce" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1236" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 7h3.5L9 4.5h6L16.5 7H20a1 1 0 0 1 1 1v10.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.8"/></symbol>
+  <symbol id="i-draw" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4L8 20l-5 1 1-5L14.500 5.500ZM12.500 7.500l4 4M14 21h7"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></symbol>
+  <symbol id="i-place" viewBox="0 0 24 24"><path d="M12 21c4.500-4.800 7-8.200 7-11.300A7 7 0 0 0 5 9.700C5 12.800 7.500 16.200 12 21Z"/><circle cx="12" cy="9.700" r="2.500"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.500 6H20M9.500 12H20M9.500 18H20"/><circle cx="4.800" cy="6" r=".9"/><circle cx="4.800" cy="12" r=".9"/><circle cx="4.800" cy="18" r=".9"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="1.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="2.700"/><circle cx="9" cy="17" r="2.700"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 5 4 4L8.500 19.500 4 20l.5-4.500L15 5Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 4 4 8l4 4M4 8h9.500a6 6 0 0 1 0 12H8"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 4 4 4-4 4M20 8h-9.500a6 6 0 0 0 0 12H16"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="15" rx="1.500"/><path d="M4 10.500h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.500 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.500 5 7 7-7 7"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 3c2.500 3.500 4.500 6.500 4.500 10L14 18h-4l-2.500-5C7.500 9.500 9.500 6.500 12 3ZM12 8v5M9.500 21h5"/></symbol>
+  <symbol id="i-marker" viewBox="0 0 24 24"><path d="m9 13 7-9 4 3-7 9H9.500L9 13ZM9 14l-3 4h5l1.500-2M4 21h16"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m8.500 19.500-4.500-4.500L14 5l6 6-8.500 8.500h-3ZM9 10l6 6M11 19.500h9"/></symbol>
+</svg>
+
+<!-- Lock screen -->
+<main id="lock" hidden>
+  <form id="lock-form" autocomplete="off">
+    <h1>Journal</h1>
+    <label for="lock-pin">Enter your PIN</label>
+    <input id="lock-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+    <p id="lock-error" class="error" role="alert"></p>
+    <button class="primary" id="lock-go">Unlock</button>
+    <button type="button" class="link" id="lock-forgot">Forgot your PIN?</button>
+  </form>
+</main>
+
+<!-- The app -->
+<div id="app" hidden>
+  <header id="bar">
+    <strong id="name">Journal</strong>
+    <nav id="tabs" aria-label="Views">
+      <button type="button" data-view="write" aria-pressed="true">Write</button>
+      <button type="button" data-view="read" aria-pressed="false">Memories</button>
+    </nav>
+    <span class="grow"></span>
+    <button type="button" class="icon" id="lock-now" aria-label="Lock the journal" title="Lock" hidden><svg><use href="#i-lock"/></svg></button>
+    <button type="button" class="icon" id="open-settings" aria-label="Settings and backup" title="Settings and backup"><svg><use href="#i-settings"/></svg></button>
+  </header>
+
+  <main id="panes" data-view="write">
+    <section id="write" aria-label="Write">
+      <div id="page">
+        <div id="page-head">
+          <div id="editing" hidden><span>Editing this memory</span><button type="button" class="link" id="edit-cancel">Cancel</button></div>
+          <h1 id="day"></h1>
+          <button type="button" class="link" id="time" aria-expanded="false" aria-controls="when-row"></button>
+          <div id="when-row" hidden>
+            <label for="when">Date and time</label>
+            <input type="datetime-local" id="when">
+            <button type="button" class="link" id="when-now">Use the current time</button>
+          </div>
+        </div>
+
+        <div id="sheet">
+          <div id="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your entry" spellcheck="true"></div>
+          <button type="button" class="link" id="another"><svg><use href="#i-shuffle"/></svg>Another prompt</button>
+        </div>
+
+        <div id="tray" aria-label="Photos and drawings in this entry"></div>
+
+        <div id="extras">
+          <div id="place-row" hidden>
+            <svg><use href="#i-place"/></svg>
+            <input id="place" type="text" list="places" placeholder="Name this place" aria-label="Place" maxlength="120">
+            <datalist id="places"></datalist>
+            <button type="button" class="link" id="place-here">Use my location</button>
+            <button type="button" class="icon small" id="place-clear" aria-label="Remove the place"><svg><use href="#i-close"/></svg></button>
+            <p id="place-note" class="note"></p>
+          </div>
+          <div id="tag-row">
+            <span id="tag-chips"></span>
+            <input id="tag" type="text" placeholder="Add a tag" aria-label="Add a tag" list="all-tags" maxlength="40" enterkeyhint="done">
+            <datalist id="all-tags"></datalist>
+          </div>
+        </div>
+
+        <div id="tools" role="toolbar" aria-label="Entry tools">
+          <div id="listening" hidden>
+            <span class="pulse"></span><span id="heard" aria-live="polite">Listening…</span>
+            <button type="button" class="link" id="dictate-stop">Stop</button>
+          </div>
+          <div class="attach">
+            <button type="button" id="add-photo"><svg><use href="#i-photo"/></svg>Photo</button>
+            <button type="button" id="add-drawing"><svg><use href="#i-draw"/></svg>Draw</button>
+            <button type="button" id="dictate" aria-pressed="false"><svg><use href="#i-mic"/></svg>Dictate</button>
+            <button type="button" id="add-place" aria-pressed="false"><svg><use href="#i-place"/></svg>Place</button>
+          </div>
+          <div class="finish"><div class="format">
+            <button type="button" data-cmd="bold" aria-pressed="false" aria-label="Bold" title="Bold (Ctrl+B)"><b>B</b></button>
+            <button type="button" data-cmd="italic" aria-pressed="false" aria-label="Italic" title="Italic (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-cmd="heading" aria-pressed="false" aria-label="Heading" title="Heading"><span>H</span></button>
+            <button type="button" data-cmd="insertUnorderedList" aria-pressed="false" aria-label="Bulleted list" title="Bulleted list"><svg><use href="#i-list"/></svg></button>
+          </div>
+          <button type="button" class="primary" id="save" title="Save (Ctrl+Enter)">Save</button></div>
+        </div>
+        <input type="file" id="photo-files" accept="image/*" multiple hidden>
+      </div>
+      <button type="button" id="glance" hidden></button>
+    </section>
+
+    <section id="read" aria-label="Memories">
+      <div id="finder" role="search">
+        <div class="search-line">
+          <svg><use href="#i-search"/></svg>
+          <input type="search" id="q" placeholder="Search your memories" aria-label="Search your memories" autocomplete="off">
+          <button type="button" class="icon" id="toggle-dates" aria-label="Filter by date" title="Filter by date" aria-expanded="false" aria-controls="dates"><svg><use href="#i-date"/></svg></button>
+        </div>
+        <div id="dates" hidden>
+          <label>From <input type="date" id="from"></label>
+          <label>To <input type="date" id="to"></label>
+        </div>
+        <div id="tag-filter" aria-label="Filter by tag"></div>
+        <p id="matches" role="status" hidden></p>
+      </div>
+      <div id="on-this-day"></div>
+      <div id="feed"></div>
+      <p id="backup-line"></p>
+    </section>
+  </main>
+</div>
+
+<!-- Drawing pad -->
+<dialog id="draw" aria-label="Drawing">
+  <div class="draw-top">
+    <button type="button" class="link" id="draw-cancel">Cancel</button>
+    <button type="button" class="icon" id="draw-undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg><use href="#i-undo"/></svg></button>
+    <button type="button" class="icon" id="draw-redo" aria-label="Redo" title="Redo (Ctrl+Y)"><svg><use href="#i-redo"/></svg></button>
+    <button type="button" class="link" id="draw-clear">Clear</button>
+    <button type="button" class="primary" id="draw-done">Done</button>
+  </div>
+  <div id="draw-stage" tabindex="-1"><div id="draw-sheet">
+    <canvas id="draw-paper"></canvas><canvas id="draw-ink"></canvas><canvas id="draw-live" aria-label="Drawing area"></canvas>
+  </div></div>
+  <div class="draw-tools">
+    <div class="group" role="group" aria-label="Tool">
+      <button type="button" class="icon" data-tool="pen" aria-label="Pen" title="Pen"><svg><use href="#i-pen"/></svg></button>
+      <button type="button" class="icon" data-tool="marker" aria-label="Highlighter" title="Highlighter"><svg><use href="#i-marker"/></svg></button>
+      <button type="button" class="icon" data-tool="eraser" aria-label="Eraser" title="Eraser"><svg><use href="#i-eraser"/></svg></button>
+    </div>
+    <div class="group" role="group" aria-label="Thickness">
+      <button type="button" class="icon dot" data-size="0" aria-label="Thin" title="Thin"></button>
+      <button type="button" class="icon dot" data-size="1" aria-label="Medium" title="Medium"></button>
+      <button type="button" class="icon dot" data-size="2" aria-label="Thick" title="Thick"></button>
+    </div>
+    <div class="group inks" role="group" aria-label="Colour">
+      <label class="swatch custom" title="Any colour"><input type="color" id="draw-custom" value="#00a3b4" aria-label="Any colour"></label>
+    </div>
+    <label class="paper">Paper
+      <select id="draw-paper-kind"><option value="plain">Plain</option><option value="lines">Lined</option><option value="dots">Dotted</option></select>
+    </label>
+  </div>
+</dialog>
+
+<!-- Picture viewer -->
+<dialog id="viewer" aria-label="Picture">
+  <img id="viewer-img" alt="">
+  <p id="viewer-note"></p>
+  <button type="button" class="icon" id="viewer-close" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+  <button type="button" class="icon" id="viewer-prev" aria-label="Previous picture"><svg><use href="#i-prev"/></svg></button>
+  <button type="button" class="icon" id="viewer-next" aria-label="Next picture"><svg><use href="#i-next"/></svg></button>
+</dialog>
+
+<!-- Settings -->
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="dialog-head">
+    <h2 id="settings-title">Settings and backup</h2>
+    <button type="button" class="icon" id="settings-close" aria-label="Close settings"><svg><use href="#i-close"/></svg></button>
+  </div>
+
+  <section>
+    <h3>Backup and export</h3>
+    <p id="backup-status"></p>
+    <div class="row">
+      <button type="button" class="primary" id="export-json">Back up everything</button>
+      <button type="button" class="plain" id="import">Restore a backup</button>
+      <button type="button" class="plain" id="export-md">Export as Markdown</button>
+      <button type="button" class="plain" id="export-pdf">Print or save as PDF</button>
+    </div>
+    <p class="note">Your journal lives only in this browser on this device. Clearing the browser's data deletes it, so keep a backup somewhere else. Exported files aren't protected by your PIN.</p>
+    <input type="file" id="import-file" accept=".json,application/json" hidden>
+  </section>
+
+  <section>
+    <h3>PIN lock</h3>
+    <p id="pin-status"></p>
+    <div class="row">
+      <button type="button" class="plain" id="pin-set">Set a PIN</button>
+      <button type="button" class="plain" id="pin-off" hidden>Turn off the PIN</button>
+    </div>
+    <label class="field" id="autolock-field" hidden>Lock by itself
+      <select id="autolock">
+        <option value="0">As soon as I leave the app</option>
+        <option value="1">After 1 minute</option>
+        <option value="5">After 5 minutes</option>
+        <option value="15">After 15 minutes</option>
+      </select>
+    </label>
+  </section>
+
+  <section>
+    <h3>Writing</h3>
+    <label class="check"><input type="checkbox" id="set-prompts"> Show a prompt on a blank page</label>
+    <label class="check"><input type="checkbox" id="set-place"> Add my location to new entries</label>
+    <label class="field">Dictation language
+      <select id="set-lang">
+        <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option>
+        <option value="ar-JO">Arabic (Jordan)</option><option value="ar-SA">Arabic (Saudi Arabia)</option>
+        <option value="ar-AE">Arabic (UAE)</option><option value="ar-EG">Arabic (Egypt)</option>
+        <option value="fr-FR">French</option><option value="es-ES">Spanish</option><option value="de-DE">German</option>
+        <option value="it-IT">Italian</option><option value="pt-BR">Portuguese (Brazil)</option><option value="tr-TR">Turkish</option>
+        <option value="hi-IN">Hindi</option><option value="ur-PK">Urdu</option>
+      </select>
+    </label>
+  </section>
+
+  <section id="install-section" hidden>
+    <h3>Install</h3>
+    <div class="row"><button type="button" class="plain" id="install">Install as an app</button></div>
+  </section>
+
+  <section>
+    <h3>Recently deleted</h3>
+    <div id="deleted"></div>
+  </section>
+
+  <section>
+    <h3>Storage</h3>
+    <p id="storage"></p>
+    <button type="button" class="link danger" id="erase">Erase the whole journal</button>
+  </section>
+</dialog>
+
+<!-- PIN entry -->
+<dialog id="pin-dialog" aria-labelledby="pin-title">
+  <form id="pin-form" autocomplete="off">
+    <h2 id="pin-title"></h2>
+    <p id="pin-help"></p>
+    <label id="pin-old-label">Current PIN <input type="password" inputmode="numeric" id="pin-old" autocomplete="off" maxlength="12"></label>
+    <label id="pin-new-label">New PIN <input type="password" inputmode="numeric" id="pin-new" autocomplete="off" maxlength="12"></label>
+    <label id="pin-again-label">New PIN again <input type="password" inputmode="numeric" id="pin-again" autocomplete="off" maxlength="12"></label>
+    <p id="pin-error" class="error" role="alert"></p>
+    <div class="row end">
+      <button type="button" class="plain" id="pin-cancel">Cancel</button>
+      <button class="primary" id="pin-ok"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Questions -->
+<dialog id="ask" aria-labelledby="ask-title">
+  <form id="ask-form" autocomplete="off">
+    <h2 id="ask-title"></h2>
+    <p id="ask-body"></p>
+    <label id="ask-type-label" hidden><span></span> <input type="text" id="ask-type" autocomplete="off" autocapitalize="characters"></label>
+    <div class="row end">
+      <button type="button" class="plain" id="ask-no"></button>
+      <button class="primary" id="ask-yes"></button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" popover="manual"></div>
+<div id="print"></div>
+<noscript>Journal needs JavaScript to run.</noscript>
+
+<script src="js/util.js"></script>
+<script src="js/store.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
